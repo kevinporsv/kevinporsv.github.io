@@ -7,6 +7,8 @@
 <title>Expedientes RGIS</title>
 <style>
   html,body{margin:0;height:100%;background:#F3F1EC;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#16232B}
+  html.osc,html.osc body,html.osc iframe{background:#0E1A21}
+  @media (prefers-color-scheme:dark){html,body,iframe{background:#0E1A21}}
   iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F3F1EC}
   .capa{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#1D4153;color:#fff;transition:opacity .25s}
   .capa.fuera{opacity:0;pointer-events:none}
@@ -40,12 +42,13 @@
   /* La app de Android abre esta página a pantalla completa y le pasa el enlace de la web (w) y a dónde ir (ir).
      El enlace se guarda solo en este teléfono; no va escrito aquí. */
   var Q=new URLSearchParams(location.search), OK=/^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
-  var w=(Q.get("w")||"").trim(), ir=(Q.get("ir")||"").toLowerCase();
+  var w=(Q.get("w")||"").trim(), ir=(Q.get("ir")||"").toLowerCase(), osc=Q.get("osc");
+  if(osc==="1") document.documentElement.classList.add("osc");
   try{ if(OK.test(w)) localStorage.setItem("expedientes-w",w); else w=localStorage.getItem("expedientes-w")||""; }catch(e){ if(!OK.test(w)) w=""; }
   var capa=document.getElementById("capa"), ayuda=document.getElementById("ayuda");
   function mostrar(t,x,botones){ document.getElementById("titulo").textContent=t; document.getElementById("texto").textContent=x; document.getElementById("gira").hidden=!!botones; ayuda.hidden=!botones; capa.classList.remove("fuera"); }
   if(!OK.test(w)){ mostrar("Falta el enlace","Abra Expedientes desde la app y pegue el enlace de la web (termina en /exec).",false); document.getElementById("gira").hidden=true; return; }
-  var src=w+"?app=1"+(/^(hoy|exp|vac|eq|nuevo|buscar)$/.test(ir)?"&ir="+ir:"");
+  var src=w+"?app=1"+(/^(hoy|exp|vac|eq|nuevo|buscar)$/.test(ir)?"&ir="+ir:"")+(osc==="1"||osc==="0"?"&osc="+osc:"");
   var aqui=location.origin+location.pathname;
   document.getElementById("btnSesion").href="https://accounts.google.com/ServiceLogin?continue="+encodeURIComponent(aqui);
   document.getElementById("btnDirecto").href=src.replace("?app=1&","?").replace("?app=1","");
