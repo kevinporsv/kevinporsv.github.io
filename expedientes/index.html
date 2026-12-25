@@ -39,6 +39,10 @@
   .btns a{display:block;padding:12px 16px;border-radius:8px;font-weight:700;text-decoration:none;font-size:15px;text-align:center;border:1px solid var(--line);color:var(--ink)}
   .btns a.p{background:var(--accent);border-color:var(--accent);color:var(--paper)}
   [hidden]{display:none!important}
+  /* Bloqueo: tapa la web al salir de la app y pide huella o PIN al volver después del tiempo elegido */
+  .bloq{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--paper)}
+  .bloq .ic{font-size:44px;line-height:1}
+  .bloq a{display:block;width:100%;padding:14px 16px;border-radius:8px;font-weight:700;text-decoration:none;font-size:16px;text-align:center;background:var(--accent);color:var(--paper)}
 </style>
 </head>
 <body>
@@ -53,6 +57,12 @@
     <a id="btnReintentar" href="#">Volver a intentar</a>
     <a id="btnDirecto" href="#">Abrir sin la app</a>
   </div>
+</div></div>
+<div class="bloq" id="bloq" hidden><div class="box">
+  <span class="logo" role="img" aria-label="RGIS"></span>
+  <span class="ic" aria-hidden="true">🔒</span>
+  <p class="t" id="bloqT">Expedientes está bloqueado<small>Para seguir, desbloquee con su huella o el PIN del teléfono.</small></p>
+  <a id="btnDesbloq" href="intent://desbloquear#Intent;scheme=expedientes;package=com.torogozstudio.expedientes;end">Desbloquear</a>
 </div></div>
 <script>
 (function(){
@@ -76,6 +86,15 @@
     if(d.expedientes==="paso"&&typeof d.i==="number"){ ultimo=Date.now(); paso(d.i); }
     if(d.expedientes==="nota"&&typeof d.t==="string"){ ultimo=Date.now(); nota.textContent=d.t; nota.hidden=!d.t; }
     if(d.expedientes==="listo"){ listo=true; paso(4); capa.classList.add("fuera"); capa.setAttribute("aria-busy","false"); } });
+  /* Bloqueo (lo activa la app con lk=1): al salir se tapa la web; al volver, si pasó más del tiempo elegido (lkm minutos),
+     se pide desbloquear con la app, que vuelve a abrir esta página. */
+  if(Q.get("lk")==="1"){ var bloq=document.getElementById("bloq"), min=Math.max(1,Math.min(60,parseInt(Q.get("lkm"),10)||1)), fuera=0, bloqueada=false;
+    var pagIr=/^(hoy|exp|vac|eq|nuevo|buscar)$/.test(ir)?ir:"";
+    document.getElementById("btnDesbloq").href="intent://desbloquear"+(pagIr?"?ir="+pagIr:"")+"#Intent;scheme=expedientes;package=com.torogozstudio.expedientes;end";
+    document.addEventListener("visibilitychange",function(){
+      if(document.hidden){ if(!bloqueada){ fuera=Date.now(); bloq.hidden=false; } }   /* tapada también en la vista de apps recientes */
+      else if(bloqueada||Date.now()-fuera>min*60000){ bloqueada=true; bloq.hidden=false; document.getElementById("btnDesbloq").focus(); }
+      else bloq.hidden=true; }); }
   /* Si en 20 s la web no avanza: puede faltar la sesión de Google en este teléfono */
   (function vigilar(){ if(listo) return; if(Date.now()-ultimo>20000) return problema("No se pudo abrir. Puede que falte iniciar sesión en Google en este teléfono, o que la conexión esté lenta."); setTimeout(vigilar,1000); })();
 })();
