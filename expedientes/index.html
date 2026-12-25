@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1D4153">
+<title>Expedientes RGIS</title>
+<style>
+  html,body{margin:0;height:100%;background:#F3F1EC;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#16232B}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F3F1EC}
+  .capa{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#1D4153;color:#fff;transition:opacity .25s}
+  .capa.fuera{opacity:0;pointer-events:none}
+  .caja{max-width:420px;width:100%;text-align:center}
+  .caja h1{font-size:22px;margin:16px 0 6px}
+  .caja p{color:#C9D6DC;font-size:15px;line-height:1.5;margin:8px 0}
+  .gira{width:36px;height:36px;margin:0 auto;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:g .9s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.gira{animation:none}.capa{transition:none}}
+  .btns{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .btns a{display:block;padding:13px 16px;border-radius:8px;font-weight:600;text-decoration:none;font-size:15px}
+  .p{background:#DC263F;color:#fff}.s{background:#fff;color:#1D4153}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="capa" id="capa" role="status" aria-live="polite">
+  <div class="caja">
+    <div class="gira" id="gira" aria-hidden="true"></div>
+    <h1 id="titulo">Abriendo Expedientes…</h1>
+    <p id="texto">Un momento.</p>
+    <div class="btns" id="ayuda" hidden>
+      <a class="p" id="btnSesion" href="#">Iniciar sesión con Google</a>
+      <a class="s" id="btnReintentar" href="#">Volver a intentar</a>
+      <a class="s" id="btnDirecto" href="#">Abrir sin la app</a>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  /* La app de Android abre esta página a pantalla completa y le pasa el enlace de la web (w) y a dónde ir (ir).
+     El enlace se guarda solo en este teléfono; no va escrito aquí. */
+  var Q=new URLSearchParams(location.search), OK=/^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+  var w=(Q.get("w")||"").trim(), ir=(Q.get("ir")||"").toLowerCase();
+  try{ if(OK.test(w)) localStorage.setItem("expedientes-w",w); else w=localStorage.getItem("expedientes-w")||""; }catch(e){ if(!OK.test(w)) w=""; }
+  var capa=document.getElementById("capa"), ayuda=document.getElementById("ayuda");
+  function mostrar(t,x,botones){ document.getElementById("titulo").textContent=t; document.getElementById("texto").textContent=x; document.getElementById("gira").hidden=!!botones; ayuda.hidden=!botones; capa.classList.remove("fuera"); }
+  if(!OK.test(w)){ mostrar("Falta el enlace","Abra Expedientes desde la app y pegue el enlace de la web (termina en /exec).",false); document.getElementById("gira").hidden=true; return; }
+  var src=w+"?app=1"+(/^(hoy|exp|vac|eq|nuevo|buscar)$/.test(ir)?"&ir="+ir:"");
+  var aqui=location.origin+location.pathname;
+  document.getElementById("btnSesion").href="https://accounts.google.com/ServiceLogin?continue="+encodeURIComponent(aqui);
+  document.getElementById("btnDirecto").href=src.replace("?app=1&","?").replace("?app=1","");
+  document.getElementById("btnReintentar").addEventListener("click",function(e){ e.preventDefault(); location.reload(); });
+  var f=document.createElement("iframe"); f.title="Expedientes RGIS"; f.allow="clipboard-read; clipboard-write; camera; fullscreen"; f.src=src; document.body.appendChild(f);
+  var listo=false;
+  window.addEventListener("message",function(ev){ if(ev.data&&ev.data.expedientes==="listo"){ listo=true; capa.classList.add("fuera"); } });
+  setTimeout(function(){ if(!listo) mostrar("¿No abre?","Puede que falte iniciar sesión en Google en este teléfono, o que la conexión esté lenta.",true); },20000);
+})();
+</script>
+</body>
+</html>

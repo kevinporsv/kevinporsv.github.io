@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.torogozstudio.expedientes",
+    "sha256_cert_fingerprints": ["AA:1A:78:D5:08:A8:F7:59:E0:30:4C:98:C9:99:56:BC:E2:AF:CF:18:8E:36:A7:0E:C2:2E:30:94:EE:DA:F3:69"]
+  }
+}]
